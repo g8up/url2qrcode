@@ -26,16 +26,94 @@
       text-align: left;
     }
 
+    /* 新增样式：tab 切换 */
+    .tab-container {
+    }
+
+    .tab {
+      display: inline-flex;
+      padding: 10px 20px;
+      cursor: pointer;
+      border: 1px solid #ccc;
+      border-radius: 5px 5px 0 0;
+    }
+
+    .tab.active {
+      background-color: #f0f0f0;
+      border-bottom: none;
+    }
+
+    .tab-content {
+      display: none;
+      padding: 20px;
+      border: 1px solid #ccc;
+      border-radius: 0 5px 5px 5px;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* 新增样式：WiFi 二维码界面 */
+    .wifi-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wifi-form input {
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    .wifi-form select {
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
   </style>
   <link href="./css/option.css" rel="stylesheet">
 </head>
 
 <body>
   <div class="container mx-auto px-4 text-gray-900">
-    <section class="my-4">
-      <input id="anyText" class="text-3xl border-2 rounded-md w-full p-1" type="text" placeholder="Any text here"
-        autofocus="true">
-    </section>
+    <!-- 新增：tab 切换 -->
+    <div class="tab-container">
+      <div class="tab active" data-tab="url">URL QR Code</div>
+      <div class="tab" data-tab="wifi">WiFi QR Code</div>
+    </div>
+
+    <!-- URL QR Code 界面 -->
+    <div class="tab-content active" id="url-tab">
+      <section class="my-4">
+        <input id="anyText" class="text-3xl border-2 rounded-md w-full p-1" type="text" placeholder="Any text here"
+          autofocus="true">
+      </section>
+    </div>
+
+    <!-- 新增：WiFi QR Code 界面 -->
+    <div class="tab-content" id="wifi-tab">
+      <section class="my-4">
+        <h1 class="text-xl font-semibold">Generate WiFi QR Code</h1>
+        <form class="wifi-form">
+          <label for="ssid">SSID (WiFi Name):</label>
+          <input type="text" id="ssid" placeholder="Enter SSID" value="ShineWit">
+
+          <label for="password">Password:</label>
+          <input type="password" id="password" placeholder="Enter Password" value="yaoneng@2025">
+
+          <label for="security">Security Mode:</label>
+          <select id="security" value="WPA2">
+            <option value="WPA">WPA</option>
+            <option value="WPA2">WPA2</option>
+          </select>
+
+          <button type="button" id="generateWifiQR">Generate QR Code</button>
+        </form>
+      </section>
+    </div>
+
 
     <section>
       <div class="flex">
@@ -43,7 +121,7 @@
           <div id="qrcodeImg"></div>
         </div>
 
-        <div class="history flex-1 pl-1">
+        <div class="history flex-1 pl-1" style="word-break: break-all;">
           <ul id="history" class="text-center text-base">
             <li class="hover:bg-blue-100 align-middle	py-2">
               <span class="delete text-justify text-gray-400 hover:text-red-500 px-2 font-semibold text-lg">×</span>
@@ -76,13 +154,11 @@
       <p class="font-semibold">Q: How to open this page ?</p>
       <p>A: Right click the extension icon on the top right, and select <span class="badge">options</span>.</p>
 
-
       <p class="font-semibold">Q: How to enable scanner function?</p>
       <p>A: Open <span class="badge">chrome://flags/#enable-experimental-web-platform-features</span> in Chrome,
         and
         enable it, and then relaunch Chrome.（ BTW: This function may not totally support on your Chrome Browser.）</p>
     </section>
-
     <script src="./qrcode.min.js"></script>
     <script src="../util/chrome.util.js"></script>
     <script src="../history.js"></script>
