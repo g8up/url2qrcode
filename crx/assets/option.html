@@ -1,93 +1,161 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 
 <head>
   <meta charset="UTF-8">
-  <title>Url2Qrcode</title>
-  <style>
-    :root {
-      --qrSquare: 300px;
-    }
-
-    #qrcodeImg {
-      width: var(--qrSquare);
-      height: var(--qrSquare);
-      background: #eee;
-      transition: transform .3s;
-    }
-
-    .rotate {
-      transform: rotateZ(360deg);
-    }
-
-    #history {
-      height: 280px;
-      overflow-y: scroll;
-      text-align: left;
-    }
-
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Url2Qrcode · 选项</title>
   <link href="./css/option.css" rel="stylesheet">
 </head>
 
 <body>
-  <div class="container mx-auto px-4 text-gray-900">
-    <section class="my-4">
-      <input id="anyText" class="text-3xl border-2 rounded-md w-full p-1" type="text" placeholder="Any text here"
-        autofocus="true">
-    </section>
-
-    <section>
-      <div class="flex">
-        <div class="left flex-initial text-center">
-          <div id="qrcodeImg"></div>
-        </div>
-
-        <div class="history flex-1 pl-1">
-          <ul id="history" class="text-center text-base">
-            <li class="hover:bg-blue-100 align-middle	py-2">
-              <span class="delete text-justify text-gray-400 hover:text-red-500 px-2 font-semibold text-lg">×</span>
-              <span class="text">https://getcrx.cn</span>
-            </li>
-          </ul>
+  <main class="page">
+    <header class="page-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">QR</span>
+        <div>
+          <h1 class="brand-title">URL 转二维码</h1>
+          <p class="brand-subtitle">输入文本或网址，即刻生成可扫描的二维码</p>
         </div>
       </div>
+      <span class="version-badge">Options</span>
+    </header>
 
-      <div class="flex mt-2">
-        <div class="text-center" style="width: var(--qrSquare);">
-          <button id="pin" class="btn">PIN</button>
-        </div>
-        <div class="flex-1 text-center">
-          <button id="clearAll" class="btn">Clear All</button>
-        </div>
+    <section class="card input-card" aria-labelledby="input-title">
+      <div class="card-head">
+        <h2 id="input-title" class="card-title">内容</h2>
+        <span class="card-hint">支持网址、文字、Wi-Fi 信息等任意文本</span>
+      </div>
+
+      <div class="input-wrap">
+        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+        </svg>
+        <input id="anyText" class="text-input" type="text" autocomplete="off" spellcheck="false"
+          placeholder="输入网址或任意文本，例如 https://example.com" aria-label="要转换成二维码的文本或网址" autofocus>
+        <button id="pasteBtn" class="icon-btn" type="button" title="从剪贴板粘贴" aria-label="从剪贴板粘贴">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="12" height="12" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+        </button>
+        <button id="copyTextBtn" class="icon-btn" type="button" title="复制文本" aria-label="复制文本">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <rect x="8" y="8" width="13" height="13" rx="2" />
+            <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="quick-actions">
+        <button id="genBtn" class="btn btn-primary" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+          </svg>
+          生成二维码
+        </button>
+        <button id="pin" class="btn btn-ghost" type="button">保存到历史</button>
       </div>
     </section>
 
-    <section class="my-4 text-base">
-      <h1 class="text-xl font-semibold">Customize QRcode size in Popup-page</h1>
-      <div class="flex">
-        <div id="rangeResult" class="flex-initial pr-5"></div>
-        <input id="sizeRange" class="flex-1" type="range" min="100" max="570">
+    <div class="workspace">
+      <section class="card qr-card" aria-labelledby="qr-title">
+        <div class="card-head">
+          <h2 id="qr-title" class="card-title">二维码</h2>
+          <span id="qrStatus" class="status-dot" data-state="idle" role="status">等待输入</span>
+        </div>
+
+        <div class="qr-stage">
+          <div id="qrcodeImg" class="is-empty" role="img" aria-label="生成的二维码"></div>
+          <div id="qrEmpty" class="qr-empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <path d="M14 14h3v3h-3zM20 14h1v3h-1zM14 20h3v1h-3zM19 19h2v2h-2z" />
+            </svg>
+            <p>输入内容后自动生成二维码</p>
+          </div>
+        </div>
+
+        <div class="qr-actions">
+          <button id="downloadBtn" class="btn btn-soft" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            下载 PNG
+          </button>
+          <button id="copyImgBtn" class="btn btn-soft" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
+            </svg>
+            复制图片
+          </button>
+        </div>
+      </section>
+
+      <section class="card history-card" aria-labelledby="history-title">
+        <div class="card-head">
+          <h2 id="history-title" class="card-title">历史记录<span id="historyCount" class="count">0</span></h2>
+          <button id="clearAll" class="link-btn" type="button">清空</button>
+        </div>
+        <ul id="history" class="history-list" aria-live="polite"></ul>
+      </section>
+    </div>
+
+    <section class="card settings-card" aria-labelledby="settings-title">
+      <div class="card-head">
+        <h2 id="settings-title" class="card-title">弹窗二维码尺寸</h2>
+        <output id="rangeResult" class="size-value" for="sizeRange">300 × 300 px</output>
       </div>
+      <div class="range-wrap">
+        <span class="range-label">100</span>
+        <input id="sizeRange" class="size-range" type="range" min="100" max="570" step="10"
+          aria-label="点击工具栏图标时弹出的二维码尺寸">
+        <span class="range-label">570</span>
+      </div>
+      <p class="card-hint settings-hint">调整点击工具栏图标时弹出的二维码大小，设置会自动保存。</p>
     </section>
 
-    <section class="my-4 text-base">
-      <h1 class="text-xl font-semibold">Help</h1>
-      <p class="font-semibold">Q: How to open this page ?</p>
-      <p>A: Right click the extension icon on the top right, and select <span class="badge">options</span>.</p>
-
-
-      <p class="font-semibold">Q: How to enable scanner function?</p>
-      <p>A: Open <span class="badge">chrome://flags/#enable-experimental-web-platform-features</span> in Chrome,
-        and
-        enable it, and then relaunch Chrome.（ BTW: This function may not totally support on your Chrome Browser.）</p>
+    <section class="card help-card">
+      <details>
+        <summary>使用帮助</summary>
+        <div class="help-body">
+          <div class="qa">
+            <h3>如何打开这个页面？</h3>
+            <p>右键点击浏览器右上角的扩展图标，选择「选项 / Options」。</p>
+          </div>
+          <div class="qa">
+            <h3>如何启用右键扫码？</h3>
+            <p>在地址栏打开
+              <code>chrome://flags/#enable-experimental-web-platform-features</code>，启用后重启浏览器。该功能依赖
+              Chrome 的 BarcodeDetector 接口，部分版本可能不支持。</p>
+          </div>
+        </div>
+      </details>
     </section>
 
-    <script src="./qrcode.min.js"></script>
-    <script src="../util/chrome.util.js"></script>
-    <script src="../history.js"></script>
-    <script src="../option.js"></script>
-  </div>
+    <footer class="page-footer">g8up.cn · 支持离线使用</footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./qrcode.min.js"></script>
+  <script src="../util/chrome.util.js"></script>
+  <script src="../history.js"></script>
+  <script src="../option.js"></script>
 </body>
 
 </html>
